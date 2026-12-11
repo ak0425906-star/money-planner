@@ -133,6 +133,15 @@ footer{padding:8px 0 28px}
       <div class="note" id="bridgeMsg" role="status"></div>
     </div>
     <div class="card">
+      <h2>Google Drive backup</h2>
+      <p class="note" style="margin-top:0">Backs up automatically to a private app folder in your own Google Drive while you use the app. Only this app can see that file.</p>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn small primary" type="button" data-act="driveBackup">Connect / Back up now</button>
+        <button class="btn small" type="button" data-act="driveRestore">Restore from Drive</button>
+      </div>
+      <div class="note" id="driveMsg" role="status"></div>
+    </div>
+    <div class="card">
       <h2>Backup and export</h2>
       <p class="note" style="margin-top:0">Your data stays in this browser. Copy a backup now and then, or paste one here to restore it.</p>
       <div class="row" style="margin-bottom:8px">
@@ -192,7 +201,7 @@ function seed(){
 }
 var S=load();
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.settings)return o;}}catch(e){}return seed();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}scheduleDrive();}
 
 /* ---------- calculations ---------- */
 function monthTx(m){return S.txs.filter(function(t){return t.date.slice(0,7)===m;});}
@@ -435,6 +444,72 @@ document.addEventListener('change',function(e){
   else return;
   touch();save();render();
 });
+
+/* ---------- Google Drive backup ---------- */
+var CLIENT_ID='408879221137-jr63h8tsvrdh8f2388qe4k420e586blh.apps.googleusercontent.com';
+var SCOPE='https://www.googleapis.com/auth/drive.appdata';
+var DF='money-planner-backup.json';
+var tok=null,tokExp=0,tc=null,dTimer=null,pend=null;
+function dmsg(t){var m=document.getElementById('driveMsg');if(m)m.textContent=t;}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function gisReady(cb){
+  if(window.google&&google.accounts&&google.accounts.oauth2){cb();return;}
+  var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=cb;
+  sc.onerror=function(){dmsg('Could not load Google sign-in. Check your internet connection.');};document.head.appendChild(sc);
+}
+function done(ok){var f=pend;pend=null;if(f)f(ok);}
+function getToken(interactive,cb){
+  gisReady(function(){
+    if(!tc){tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
+      callback:function(r){if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+((r.expires_in||3600)-60)*1000;lsSet('mp.drive','1');done(true);}else done(false);},
+      error_callback:function(){done(false);}});}
+    pend=cb;tc.requestAccessToken({prompt:interactive?'':'none'});
+  });
+}
+function ensure(interactive,cb){if(tok&&Date.now()<tokExp){cb(true);return;}getToken(interactive,cb);}
+function dfetch(url,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+tok},opt.headers||{});
+  return fetch(url,opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r;});}
+function findFile(){
+  return dfetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields='+encodeURIComponent('files(id,modifiedTime)')+'&q='+encodeURIComponent("name='"+DF+"'"))
+    .then(function(r){return r.json();}).then(function(j){return (j.files&&j.files[0])||null;});
+}
+function driveBackup(interactive,quiet){
+  ensure(interactive,function(ok){
+    if(!ok){if(!quiet)dmsg('Not connected. Tap Connect / Back up now.');else dmsg('Changes not backed up yet. Tap Connect / Back up now.');return;}
+    var body=JSON.stringify(S);
+    findFile().then(function(f){
+      if(f)return dfetch('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:body});
+      var b='mpboundary',mp='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:DF,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--';
+      return dfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp});
+    }).then(function(){var t=new Date().toLocaleString('en-IN');lsSet('mp.driveAt',t);dmsg('Backed up to Google Drive at '+t+'.');})
+    .catch(function(e){dmsg('Backup failed ('+e.message+'). Try again with Connect / Back up now.');});
+  });
+}
+function driveRestore(){
+  if(!window.confirm('Replace the data on this device with the backup from Google Drive?'))return;
+  ensure(true,function(ok){
+    if(!ok){dmsg('Could not connect to Google Drive.');return;}
+    findFile().then(function(f){
+      if(!f){dmsg('No backup found in Drive yet.');return null;}
+      return dfetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media').then(function(r){return r.json();});
+    }).then(function(o){
+      if(!o)return;if(!o.settings||!Array.isArray(o.txs))throw new Error('not a valid backup');
+      S=o;S.sample=false;save();render();dmsg('Restored from Google Drive.');
+    }).catch(function(e){dmsg('Restore failed ('+e.message+').');});
+  });
+}
+function scheduleDrive(){
+  if(lsGet('mp.drive')!=='1')return;
+  clearTimeout(dTimer);
+  dTimer=setTimeout(function(){
+    if(tok&&Date.now()<tokExp)driveBackup(false,true);
+    else getToken(false,function(ok){if(ok)driveBackup(false,true);else dmsg('Changes not backed up yet. Tap Connect / Back up now.');});
+  },4000);
+}
+actions.driveBackup=function(){driveBackup(true,false);return 'keep';};
+actions.driveRestore=function(){driveRestore();return 'keep';};
+(function(){var at=lsGet('mp.driveAt');if(lsGet('mp.drive')==='1')dmsg(at?'Auto-backup on. Last backup '+at+'.':'Auto-backup on.');})();
 render();
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 })();
