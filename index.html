@@ -123,6 +123,16 @@ footer{padding:8px 0 28px}
 
   <footer>
     <div class="card">
+      <h2>ChatGPT bridge</h2>
+      <p class="note" style="margin-top:0">Press Copy for ChatGPT, paste it into a ChatGPT chat, then tell it what to record. Paste its JSON reply here and press Import.</p>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn small primary" type="button" data-act="copyGpt">Copy for ChatGPT</button>
+        <button class="btn small" type="button" data-act="importGpt">Import ChatGPT reply</button>
+      </div>
+      <textarea id="bridge" aria-label="ChatGPT bridge text" placeholder="Paste ChatGPT's JSON reply here, then press Import."></textarea>
+      <div class="note" id="bridgeMsg" role="status"></div>
+    </div>
+    <div class="card">
       <h2>Backup and export</h2>
       <p class="note" style="margin-top:0">Your data stays in this browser. Copy a backup now and then, or paste one here to restore it.</p>
       <div class="row" style="margin-bottom:8px">
@@ -153,31 +163,31 @@ function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+(p[2]||1));}
 function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
 function dim(y,m){return new Date(y,m+1,0).getDate();}
 function uid(){return Math.random().toString(36).slice(2,10);}
-var fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
-var fmt0=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+var fmt=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+var fmt0=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
 function $(n){return fmt.format(n);} function $0(n){return fmt0.format(n);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function num(v){var n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0;}
-function niceDate(s){return parse(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});}
+function niceDate(s){return parse(s).toLocaleDateString('en-IN',{month:'short',day:'numeric'});}
 
 function seed(){
   var t=new Date(), d=function(n){return ymd(addDays(t,-n));};
   return {sample:true,
-    settings:{budget:2200,salary:5200,bonus:0,split:{n:50,w:30,s:20},theme:'auto'},
+    settings:{budget:60000,salary:80000,bonus:0,split:{n:50,w:30,s:20},theme:'auto'},
     txs:[
-      {id:uid(),date:d(0),type:'spend',amt:14.5,cat:'Food',note:'Lunch'},
-      {id:uid(),date:d(1),type:'spend',amt:52,cat:'Transport',note:'Gas'},
-      {id:uid(),date:d(1),type:'spend',amt:38.2,cat:'Food',note:'Groceries'},
-      {id:uid(),date:d(2),type:'spend',amt:120,cat:'Shopping',note:'Shoes'},
-      {id:uid(),date:d(3),type:'spend',amt:24,cat:'Fun',note:'Movie night'},
-      {id:uid(),date:d(4),type:'spend',amt:67.9,cat:'Food',note:'Groceries'},
-      {id:uid(),date:d(5),type:'spend',amt:18,cat:'Health',note:'Pharmacy'},
-      {id:uid(),date:d(6),type:'income',amt:5200,cat:'Salary',note:'Paycheck'}
+      {id:uid(),date:d(0),type:'spend',amt:350,cat:'Food',note:'Lunch'},
+      {id:uid(),date:d(1),type:'spend',amt:1200,cat:'Transport',note:'Fuel'},
+      {id:uid(),date:d(1),type:'spend',amt:900,cat:'Food',note:'Groceries'},
+      {id:uid(),date:d(2),type:'spend',amt:2999,cat:'Shopping',note:'Shoes'},
+      {id:uid(),date:d(3),type:'spend',amt:600,cat:'Fun',note:'Movie night'},
+      {id:uid(),date:d(4),type:'spend',amt:1800,cat:'Food',note:'Groceries'},
+      {id:uid(),date:d(5),type:'spend',amt:450,cat:'Health',note:'Pharmacy'},
+      {id:uid(),date:d(6),type:'income',amt:80000,cat:'Salary',note:'Salary'}
     ],
-    goals:[{id:uid(),name:'Emergency fund',target:10000,saved:3400},{id:uid(),name:'Vacation',target:2500,saved:900}],
-    assets:[{id:uid(),name:'Checking',amt:3100},{id:uid(),name:'Savings',amt:8200},{id:uid(),name:'401(k)',amt:21500}],
-    liabs:[{id:uid(),name:'Credit card',amt:1250},{id:uid(),name:'Car loan',amt:9800}],
-    bills:[{id:uid(),name:'Rent',amt:1500,due:1,paid:''},{id:uid(),name:'Phone',amt:65,due:12,paid:''},{id:uid(),name:'Internet',amt:60,due:20,paid:''},{id:uid(),name:'Car insurance',amt:110,due:27,paid:''}]
+    goals:[{id:uid(),name:'Emergency fund',target:300000,saved:120000},{id:uid(),name:'Vacation',target:80000,saved:30000}],
+    assets:[{id:uid(),name:'Bank account',amt:45000},{id:uid(),name:'Savings',amt:120000},{id:uid(),name:'PF',amt:250000}],
+    liabs:[{id:uid(),name:'Credit card',amt:18000},{id:uid(),name:'Loan',amt:150000}],
+    bills:[{id:uid(),name:'Rent',amt:18000,due:1,paid:''},{id:uid(),name:'Phone',amt:599,due:12,paid:''},{id:uid(),name:'Internet',amt:799,due:20,paid:''},{id:uid(),name:'Insurance',amt:2500,due:27,paid:''}]
   };
 }
 var S=load();
@@ -239,7 +249,7 @@ function coach(){
 var el=function(id){return document.getElementById(id);};
 function render(){
   var now=new Date();
-  el('dateline').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  el('dateline').textContent=now.toLocaleDateString('en-IN',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   var sk=streak();el('streak').textContent=sk+' day streak';
   var th=S.settings.theme||'auto';
   if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',th);
@@ -259,21 +269,21 @@ function vToday(){
   return '<div class="card hero'+(over?' over':'')+'"><div class="lbl">Safe to spend today</div><div class="big">'+(over?'-':'')+$(Math.abs(st.safe))+'</div><div class="meta">'+(over?'You are over today\'s allowance. ':'')+'Daily budget '+$(st.daily)+' · spent today '+$(st.spentToday)+' · '+st.left+' day'+(st.left>1?'s':'')+' left this month</div></div>'+
   '<div class="card"><h2>Add an entry</h2><form class="row" id="txForm">'+
     '<label class="f sm"><span>Type</span><select id="txType"><option value="spend">Spend</option><option value="income">Income</option></select></label>'+
-    '<label class="f sm"><span>Amount ($)</span><input id="txAmt" inputmode="decimal" placeholder="0.00" required></label>'+
+    '<label class="f sm"><span>Amount (₹)</span><input id="txAmt" inputmode="decimal" placeholder="0.00" required></label>'+
     '<label class="f sm"><span>Category</span><select id="txCat">'+CATS.map(function(c){return '<option>'+c+'</option>';}).join('')+'</select></label>'+
     '<label class="f grow"><span>Note</span><input id="txNote" placeholder="Optional"></label>'+
     '<label class="f sm"><span>Date</span><input id="txDate" type="date" value="'+today+'"></label>'+
     '<button class="btn primary" type="submit">Add</button></form></div>'+
-  '<div class="card"><h2>Monthly spending budget</h2><div class="row"><label class="f sm"><span>Budget ($)</span><input id="budget" inputmode="decimal" value="'+S.settings.budget+'"></label><span class="note">Daily budget and the safe figure update when you change this.</span></div></div>'+
+  '<div class="card"><h2>Monthly spending budget</h2><div class="row"><label class="f sm"><span>Budget (₹)</span><input id="budget" inputmode="decimal" value="'+S.settings.budget+'"></label><span class="note">Daily budget and the safe figure update when you change this.</span></div></div>'+
   '<div class="card"><h2>Recent entries</h2>'+(recent.length?'<ul class="list">'+recent.map(txRow).join('')+'</ul>':'<p class="note">No entries yet. Add your first one above.</p>')+'</div>';
 }
 function vMonth(){
   var mt=monthTx(viewMonth), sp=spendOf(mt), inc=incomeOf(mt), sv=inc-sp, rate=inc>0?sv/inc*100:0;
-  var p=viewMonth.split('-'), label=new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  var p=viewMonth.split('-'), label=new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   var cats={};mt.filter(function(t){return t.type==='spend';}).forEach(function(t){cats[t.cat]=(cats[t.cat]||0)+t.amt;});
   var keys=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];}), max=keys.length?cats[keys[0]]:1;
   var last7=[],wk=0;
-  for(var i=6;i>=0;i--){var d=addDays(new Date(),-i),ds=ymd(d),v=spendOf(S.txs.filter(function(t){return t.date===ds;}));last7.push({l:d.toLocaleDateString('en-US',{weekday:'short'}),v:v,t:i===0});wk+=v;}
+  for(var i=6;i>=0;i--){var d=addDays(new Date(),-i),ds=ymd(d),v=spendOf(S.txs.filter(function(t){return t.date===ds;}));last7.push({l:d.toLocaleDateString('en-IN',{weekday:'short'}),v:v,t:i===0});wk+=v;}
   var m7=Math.max.apply(null,last7.map(function(x){return x.v;}).concat([1]));
   var tips=coach();
   return '<div class="monthnav"><button class="btn small" type="button" data-act="prevMonth">Previous</button><b>'+label+'</b><button class="btn small" type="button" data-act="nextMonth">Next</button></div>'+
@@ -287,8 +297,8 @@ function vPayday(){
   var s=S.settings, total=s.salary+s.bonus, sp=s.split, sumP=sp.n+sp.w+sp.s;
   var box=function(name,p,desc){return '<div class="tile"><div class="k">'+name+' · '+p+'%</div><div class="v">'+$(total*p/100)+'</div><div class="n">'+desc+'</div></div>';};
   return '<div class="card"><h2>Payday split</h2><div class="row">'+
-    '<label class="f grow"><span>Paycheck ($)</span><input id="salary" inputmode="decimal" value="'+s.salary+'"></label>'+
-    '<label class="f grow"><span>Bonus or incentive ($)</span><input id="bonus" inputmode="decimal" value="'+s.bonus+'"></label></div>'+
+    '<label class="f grow"><span>Paycheck (₹)</span><input id="salary" inputmode="decimal" value="'+s.salary+'"></label>'+
+    '<label class="f grow"><span>Bonus or incentive (₹)</span><input id="bonus" inputmode="decimal" value="'+s.bonus+'"></label></div>'+
     '<div class="row" style="margin-top:10px"><label class="f sm"><span>Needs %</span><input id="sn" inputmode="numeric" value="'+sp.n+'"></label><label class="f sm"><span>Wants %</span><input id="sw" inputmode="numeric" value="'+sp.w+'"></label><label class="f sm"><span>Savings %</span><input id="ss" inputmode="numeric" value="'+sp.s+'"></label><button class="btn small" type="button" data-act="resetSplit">Reset to 50/30/20</button></div>'+
     (sumP!==100?'<p class="warn" style="margin:10px 0 0">The three percentages add up to '+sumP+'%. They should total 100%.</p>':'')+'</div>'+
   '<div class="card"><div class="grid three">'+box('Needs',sp.n,'Rent, bills, groceries')+box('Wants',sp.w,'Dining out, fun, shopping')+box('Savings',sp.s,'Goals, debt, investing')+'</div>'+
@@ -297,15 +307,15 @@ function vPayday(){
 }
 function vGoals(){
   var tot=sum(S.goals,function(g){return g.saved;});
-  return '<div class="card"><h2>New savings goal</h2><form class="row" id="goalForm"><label class="f grow"><span>Goal name</span><input id="gName" required placeholder="e.g. New laptop"></label><label class="f sm"><span>Target ($)</span><input id="gTarget" inputmode="decimal" required></label><label class="f sm"><span>Saved so far ($)</span><input id="gSaved" inputmode="decimal" placeholder="0"></label><button class="btn primary" type="submit">Add goal</button></form></div>'+
+  return '<div class="card"><h2>New savings goal</h2><form class="row" id="goalForm"><label class="f grow"><span>Goal name</span><input id="gName" required placeholder="e.g. New laptop"></label><label class="f sm"><span>Target (₹)</span><input id="gTarget" inputmode="decimal" required></label><label class="f sm"><span>Saved so far (₹)</span><input id="gSaved" inputmode="decimal" placeholder="0"></label><button class="btn primary" type="submit">Add goal</button></form></div>'+
   '<div class="card"><h2>Goals · '+$0(tot)+' saved</h2>'+(S.goals.length?'<ul class="list">'+S.goals.map(function(g){var p=Math.min(100,g.target?g.saved/g.target*100:0);
-    return '<li style="flex-wrap:wrap"><div class="li-main"><div class="li-title">'+esc(g.name)+'</div><div class="li-sub">'+$0(g.saved)+' of '+$0(g.target)+' · '+Math.round(p)+'%</div></div><button class="btn ghost small danger" type="button" data-act="delGoal" data-id="'+g.id+'">Delete</button><div class="bar g" style="flex-basis:100%"><i style="width:'+p+'%"></i></div><div class="row" style="flex-basis:100%"><label class="f sm"><span>Add funds ($)</span><input id="add-'+g.id+'" inputmode="decimal"></label><button class="btn small" type="button" data-act="addFunds" data-id="'+g.id+'">Add</button></div></li>';}).join('')+'</ul>':'<p class="note">No goals yet.</p>')+'</div>';
+    return '<li style="flex-wrap:wrap"><div class="li-main"><div class="li-title">'+esc(g.name)+'</div><div class="li-sub">'+$0(g.saved)+' of '+$0(g.target)+' · '+Math.round(p)+'%</div></div><button class="btn ghost small danger" type="button" data-act="delGoal" data-id="'+g.id+'">Delete</button><div class="bar g" style="flex-basis:100%"><i style="width:'+p+'%"></i></div><div class="row" style="flex-basis:100%"><label class="f sm"><span>Add funds (₹)</span><input id="add-'+g.id+'" inputmode="decimal"></label><button class="btn small" type="button" data-act="addFunds" data-id="'+g.id+'">Add</button></div></li>';}).join('')+'</ul>':'<p class="note">No goals yet.</p>')+'</div>';
 }
 function vWorth(){
   var a=sum(S.assets,function(x){return x.amt;}), l=sum(S.liabs,function(x){return x.amt;}), nw=a-l;
   var list=function(arr,kind){return arr.length?'<ul class="list">'+arr.map(function(x){return '<li><div class="li-main"><div class="li-title">'+esc(x.name)+'</div></div><span class="amt">'+$(x.amt)+'</span><button class="btn ghost small danger" type="button" data-act="delNw" data-kind="'+kind+'" data-id="'+x.id+'">Delete</button></li>';}).join('')+'</ul>':'<p class="note">None added.</p>';};
   return '<div class="card"><div class="grid three"><div class="tile"><div class="k">Net worth</div><div class="v '+(nw<0?'bad':'')+'">'+$0(nw)+'</div></div><div class="tile"><div class="k">Assets</div><div class="v good">'+$0(a)+'</div></div><div class="tile"><div class="k">Liabilities</div><div class="v">'+$0(l)+'</div></div></div></div>'+
-  '<div class="card"><h2>Add an account</h2><form class="row" id="nwForm"><label class="f sm"><span>Kind</span><select id="nwKind"><option value="assets">Asset</option><option value="liabs">Liability</option></select></label><label class="f grow"><span>Name</span><input id="nwName" required placeholder="e.g. Savings, Student loan"></label><label class="f sm"><span>Balance ($)</span><input id="nwAmt" inputmode="decimal" required></label><button class="btn primary" type="submit">Add</button></form></div>'+
+  '<div class="card"><h2>Add an account</h2><form class="row" id="nwForm"><label class="f sm"><span>Kind</span><select id="nwKind"><option value="assets">Asset</option><option value="liabs">Liability</option></select></label><label class="f grow"><span>Name</span><input id="nwName" required placeholder="e.g. Savings, Student loan"></label><label class="f sm"><span>Balance (₹)</span><input id="nwAmt" inputmode="decimal" required></label><button class="btn primary" type="submit">Add</button></form></div>'+
   '<div class="card"><h2>Assets</h2>'+list(S.assets,'assets')+'</div><div class="card"><h2>Liabilities</h2>'+list(S.liabs,'liabs')+'</div>';
 }
 function vBills(){
@@ -314,7 +324,7 @@ function vBills(){
   var unpaid=sum(S.bills.filter(function(b){return b.paid!==m;}),function(b){return b.amt;});
   var total=sum(S.bills,function(b){return b.amt;});
   return '<div class="card"><div class="grid"><div class="tile"><div class="k">Still to pay this month</div><div class="v">'+$(unpaid)+'</div></div><div class="tile"><div class="k">Monthly bills total</div><div class="v">'+$(total)+'</div></div></div><p class="note" style="margin-bottom:0">Bills are tracked here and are not added to your spending log. Log a payment as a spend entry if you want it to count toward your budget.</p></div>'+
-  '<div class="card"><h2>Add a bill</h2><form class="row" id="billForm"><label class="f grow"><span>Name</span><input id="bName" required placeholder="e.g. Electric"></label><label class="f sm"><span>Amount ($)</span><input id="bAmt" inputmode="decimal" required></label><label class="f sm"><span>Due day (1-31)</span><input id="bDue" inputmode="numeric" required></label><button class="btn primary" type="submit">Add bill</button></form></div>'+
+  '<div class="card"><h2>Add a bill</h2><form class="row" id="billForm"><label class="f grow"><span>Name</span><input id="bName" required placeholder="e.g. Electric"></label><label class="f sm"><span>Amount (₹)</span><input id="bAmt" inputmode="decimal" required></label><label class="f sm"><span>Due day (1-31)</span><input id="bDue" inputmode="numeric" required></label><button class="btn primary" type="submit">Add bill</button></form></div>'+
   '<div class="card"><h2>This month</h2>'+(bills.length?'<ul class="list">'+bills.map(function(b){var s=billStatus(b);return '<li><div class="li-main"><div class="li-title">'+esc(b.name)+'</div><div class="li-sub"><span class="pill '+s.cls+'">'+s.label+'</span></div></div><span class="amt">'+$(b.amt)+'</span><button class="btn small" type="button" data-act="togglePaid" data-id="'+b.id+'">'+(s.k==='paid'?'Undo':'Mark paid')+'</button><button class="btn ghost small danger" type="button" data-act="delBill" data-id="'+b.id+'">Delete</button></li>';}).join('')+'</ul>':'<p class="note">No bills yet.</p>')+'</div>';
 }
 
@@ -327,7 +337,37 @@ function copyText(txt,okMsg){
   catch(e){io(okMsg+' Select the text in the box and copy it.');}
 }
 function find(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return i;return -1;}
+function gptPrompt(){
+  var mt=monthTx(ym(new Date()));
+  var data={today:ymd(new Date()),currency:'INR',monthlyBudget:S.settings.budget,paycheck:S.settings.salary,split:S.settings.split,
+    thisMonthEntries:mt.map(function(t){return {date:t.date,type:t.type,amount:t.amt,category:t.cat,note:t.note};}),
+    goals:S.goals.map(function(g){return {name:g.name,target:g.target,saved:g.saved};}),
+    bills:S.bills.map(function(b){return {name:b.name,amount:b.amt,dueDay:b.due,paidThisMonth:b.paid===ym(new Date())};}),
+    assets:S.assets.map(function(x){return {name:x.name,amount:x.amt};}),
+    liabilities:S.liabs.map(function(x){return {name:x.name,amount:x.amt};})};
+  return 'You are my money coach for my personal money planner app. All amounts are in Indian rupees (INR). When I ask you to record something, reply with ONLY one JSON code block in this format and nothing else: {"entries":[{"date":"YYYY-MM-DD","type":"spend or income","amount":0,"category":"Food, Transport, Housing, Bills, Shopping, Health, Fun or Other","note":""}],"goals":[{"name":"","target":0,"saved":0}],"goalFunds":[{"name":"","add":0}],"bills":[{"name":"","amount":0,"dueDay":1}],"billsPaid":["bill name"],"assets":[{"name":"","amount":0}],"liabilities":[{"name":"","amount":0}],"budget":0}. Leave out any key you do not need. When I only ask questions, answer normally. Here is my current data:\n'+JSON.stringify(data);
+}
+function bmsg(t){el('bridgeMsg').textContent=t;}
+function importGpt(){
+  var raw=el('bridge').value, a=raw.indexOf('{'), b=raw.lastIndexOf('}');
+  if(a<0||b<a){bmsg('No JSON found. Paste the full reply from ChatGPT.');return;}
+  var o;try{o=JSON.parse(raw.slice(a,b+1));}catch(e){bmsg('That JSON could not be read. Ask ChatGPT to reply again with only the JSON block.');return;}
+  var n=0, today=ymd(new Date()), m=ym(new Date());
+  (o.entries||[]).forEach(function(e){var amt=num(e.amount);if(amt<=0)return;var type=e.type==='income'?'income':'spend';
+    S.txs.push({id:uid(),date:/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:today,type:type,amt:amt,cat:type==='income'?'Income':(CATS.indexOf(e.category)>-1?e.category:'Other'),note:String(e.note||'')});n++;});
+  (o.goals||[]).forEach(function(g){if(g.name&&num(g.target)>0){S.goals.push({id:uid(),name:String(g.name),target:num(g.target),saved:num(g.saved)});n++;}});
+  (o.goalFunds||[]).forEach(function(f){var i=-1;S.goals.forEach(function(g,k){if(g.name.toLowerCase()===String(f.name||'').toLowerCase())i=k;});if(i>-1&&num(f.add)>0){S.goals[i].saved+=num(f.add);n++;}});
+  (o.bills||[]).forEach(function(x){var d=Math.round(num(x.dueDay));if(x.name&&num(x.amount)>0&&d>=1&&d<=31){S.bills.push({id:uid(),name:String(x.name),amt:num(x.amount),due:d,paid:''});n++;}});
+  (o.billsPaid||[]).forEach(function(nm){S.bills.forEach(function(x){if(x.name.toLowerCase()===String(nm).toLowerCase()){x.paid=m;n++;}});});
+  (o.assets||[]).forEach(function(x){if(x.name){S.assets.push({id:uid(),name:String(x.name),amt:num(x.amount)});n++;}});
+  (o.liabilities||[]).forEach(function(x){if(x.name){S.liabs.push({id:uid(),name:String(x.name),amt:num(x.amount)});n++;}});
+  if(num(o.budget)>0){S.settings.budget=num(o.budget);n++;}
+  if(!n){bmsg('Nothing to import. The reply had no valid items.');return;}
+  touch();save();render();el('bridge').value='';bmsg('Imported '+n+' item'+(n>1?'s':'')+'.');
+}
 var actions={
+  copyGpt:function(){var t=gptPrompt();el('bridge').value=t;try{navigator.clipboard.writeText(t).then(function(){bmsg('Copied. Paste it into ChatGPT, then tell it what to record.');},function(){bmsg('Select the text in the box and copy it, then paste it into ChatGPT.');});}catch(e){bmsg('Select the text in the box and copy it, then paste it into ChatGPT.');}return 'keep';},
+  importGpt:function(){importGpt();return 'keep';},
   clearSample:function(){S=blank();save();render();},
   delTx:function(d){var i=find(S.txs,d.id);if(i>-1)S.txs.splice(i,1);},
   prevMonth:function(){var p=viewMonth.split('-');viewMonth=ym(new Date(+p[0],+p[1]-2,1));},
