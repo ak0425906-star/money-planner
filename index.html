@@ -221,7 +221,7 @@ var KEY='moneyplanner.v1';
 var CATS=['Food','Transport','Housing','Bills','Shopping','Health','Fun','Other'];
 var EMO={Food:'🍽️',Transport:'🚗',Housing:'🏠',Bills:'🧾',Shopping:'🛍️',Health:'💊',Fun:'🎬',Other:'✨',Income:'💰',Salary:'💰'};
 var CC={Food:'#F59E0B',Transport:'#3B82F6',Housing:'#8B5CF6',Bills:'#14B8A6',Shopping:'#EC4899',Health:'#EF4444',Fun:'#6366F1',Other:'#64748B',Income:'#12A26B',Salary:'#12A26B'};
-var tab='home', planTab='goals', sheetType='spend', sheetCat='Food';
+var incSrc='', tab='home', planTab='goals', sheetType='spend', sheetCat='Food';
 var viewMonth=ym(new Date());
 
 function pad(n){return String(n).padStart(2,'0');}
@@ -409,13 +409,13 @@ function vBills(){
   '<div class="card"><h2>This month</h2>'+(bills.length?'<ul class="list">'+bills.map(function(b){var s=billStatus(b);return '<li><div class="ico" style="background:#14B8A622">🧾</div><div class="li-main"><div class="li-title">'+esc(b.name)+'</div><div class="li-sub"><span class="pill '+s.cls+'">'+s.label+'</span></div></div><span class="amt">'+$(b.amt)+'</span><button class="btn small" type="button" data-act="togglePaid" data-id="'+b.id+'">'+(s.k==='paid'?'Undo':'Paid')+'</button><button class="x" type="button" data-act="delBill" data-id="'+b.id+'" aria-label="Delete bill">✕</button></li>';}).join('')+'</ul>':'<p class="note">No bills yet.</p>')+'</div>';
 }
 
-/* ---------- add sheet ---------- */
-function openAdd(){
+/* ---------- add sheet ---------- */ function drawInc(){var b=el('incPick');if(!b)return;if(sheetType!=='income'){b.style.display='none';return;}var L=S.settings.incomes;b.style.display='block';b.innerHTML=(L.length?'<div class="chips" style="grid-template-columns:repeat(2,1fr)">'+L.map(function(x){return '<button type="button" class="chip'+(incSrc===x.id?' sel':'')+'" data-inc="'+x.id+'"><span class="e">💰</span>'+esc(x.name)+'<br>'+$0(x.amt)+' · day '+x.day+'</button>';}).join('')+'</div><p class="note">Tap a pay source to fill it in, or type any other amount.</p>':'<p class="note">No pay days set yet. Add salary or incentive under Plan, Payday.</p>');}
+function openAdd(){incSrc='';
   sheetType='spend';sheetCat='Food';
   el('sheetBody').innerHTML='<form id="txForm"><div class="seg" style="margin-bottom:0"><button type="button" class="on" data-type="spend">Spend</button><button type="button" data-type="income">Income</button></div>'+
   '<div class="amtbox"><span>₹</span><input id="txAmt" inputmode="decimal" placeholder="0" required aria-label="Amount in rupees"></div>'+
   '<div class="chips" id="chips">'+CATS.map(function(c){return '<button type="button" class="chip'+(c==='Food'?' sel':'')+'" data-cat="'+c+'"><span class="e">'+EMO[c]+'</span>'+c+'</button>';}).join('')+'</div>'+
-  '<div class="row"><label class="f grow"><span>Note</span><input id="txNote" placeholder="Optional"></label><label class="f sm"><span>Date</span><input id="txDate" type="date" value="'+ymd(new Date())+'"></label></div>'+
+  '<div id="incPick" style="display:none"></div>'+ '<div class="row"><label class="f grow"><span>Note</span><input id="txNote" placeholder="Optional"></label><label class="f sm"><span>Date</span><input id="txDate" type="date" value="'+ymd(new Date())+'"></label></div>'+
   '<button class="btn primary savebtn" type="submit">Save entry</button></form>';
   el('sheet').className='open';
   setTimeout(function(){var a=el('txAmt');if(a)a.focus();},50);
@@ -493,8 +493,8 @@ document.addEventListener('click',function(e){
   var ty=e.target.closest('[data-type]');
   if(ty){sheetType=ty.getAttribute('data-type');
     var bs=ty.parentNode.querySelectorAll('[data-type]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i]===ty?'on':'';
-    el('chips').style.display=sheetType==='income'?'none':'grid';return;}
-  var ch=e.target.closest('[data-cat]');
+    el('chips').style.display=sheetType==='income'?'none':'grid';drawInc();return;}
+  var pk=e.target.closest('[data-inc]');if(pk){var q=find(S.settings.incomes,pk.getAttribute('data-inc'));if(q>-1){var xx=S.settings.incomes[q];incSrc=xx.id;el('txAmt').value=xx.amt;el('txNote').value=xx.name;drawInc();}return;} var ch=e.target.closest('[data-cat]');
   if(ch){sheetCat=ch.getAttribute('data-cat');var cs=el('chips').querySelectorAll('[data-cat]');for(var j=0;j<cs.length;j++)cs[j].className='chip'+(cs[j]===ch?' sel':'');return;}
   var t=e.target.closest('[data-tab]');
   if(t){tab=t.getAttribute('data-tab');render();window.scrollTo(0,0);return;}
@@ -515,7 +515,7 @@ document.addEventListener('submit',function(e){
   e.preventDefault();var id=e.target.id;
   if(id==='txForm'){
     var a=num(el('txAmt').value);if(a<=0)return;
-    S.txs.push({id:uid(),date:el('txDate').value||ymd(new Date()),type:sheetType,amt:a,cat:sheetType==='income'?'Income':sheetCat,note:el('txNote').value.trim()});
+    S.txs.push({id:uid(),date:el('txDate').value||ymd(new Date()),type:sheetType,amt:a,cat:sheetType==='income'?'Income':sheetCat,note:el('txNote').value.trim(),src:(sheetType==='income'&&incSrc)?incSrc:undefined});
     closeAdd();
   }else if(id==='goalForm'){
     var tg=num(el('gTarget').value);if(tg<=0)return;
