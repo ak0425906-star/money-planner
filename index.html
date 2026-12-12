@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money planner</title>
+<meta name="claude:search" content="A single-page personal money planner. Log daily spending and income, see a safe-to-spend figure for today, split a paycheck 50/30/20, track savings goals, net worth and monthly bills. Light and dark themes, data kept in the browser, Indian rupees. Similar to a budgeting app or budget tracker.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5BEA">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,10 +12,13 @@
 <meta name="apple-mobile-web-app-title" content="Money">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAgMAAAAvsoSUAAAADFBMVEX////AzfljhO8vW+o+lZgFAAAC7UlEQVR42u1ZvY7TQBCetbmTkCyZAp0EFLmChuryBrcdbSQ6ahoojrwB9wjhDWjp8gbxI/gBKCiuuc6RgoDoNkOROP7ZmZ3xOaJaN0nW++3MNz87uxODMOxJIAIiIAIiIAIiIAIAAOAJPWwAAPUSnAEAMJZEoP881O+uiZcGaX0Oq6lUWjdfn2kArjVrbRUcivbbVMHBdNcTVVp3f3osPAmmr7IgwfVXtAJg0weUgkrGN2NQgvPtboN+qHxA3p2RhDX2WfU4GCqeAxwclQA2wKGiAHmAQ0kBNgEOhk5KloOjdwTLcqhoQB7ww8CNrKTnbFjShlkVGQmOU8OO2VuBMdLEMWYaZaWSm7RhVGoPXzlm0hiVHD/L/s8aB7Qb3q/wfkY6gga8QkTcLQRAUxjO9wMNIhXM+uIQvB+0pL8FOLfy4ZgNSe2RX5mfEZSEp0P98Hwo4BJgO99dFILjjgcG+IJYThyYVRPW10GzWoA5AODbAbFUAABs50qVEHfdnJZUUob3JrSjlRIHOzSBFoMABcCbmZxxVdtxiDumRCScE8y9VUu42g/8VUv4eUjUOy3pP4fPl1rAtnZfqQRgHXSvlaTrbQadkvQxro1WApjP+zGrlAD4dc7FIJcPS1xKgKwn5F37XDxV1Ifd7dCCslTeH45PNVSCBEhD+VkEJXxkL0AM4HxRAyolhxsLADCTym7RDG1nE3eBiLd+UaQB9WOVVZQwDsVh6kcHEWdBCb/DZs28lz8I4ZSEeX8zYMx6LEFmtR+4IwoQkme+sxUi4taSB0PykHj2CfG7BQlQcKfKlDlVTjnzZqdqhGTcpOmpJKSaGEyE4PQWSkA2U6bZZipVYc9kI/Uur/SVpjuF75rQ3ZOR1+NMpjDyik+5Lj1tmyKTKIxutfghkQvbfSZoNL4h1dcpF1teg5tqXd+lij7fA32qD/Qq1029zSuQOQxvbkLTPlX2W2saVLuV7LcGW8Am/vMaAREQAREQARHwSMA/68592lLTLfEAAAAASUVORK5CYII=">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAgMAAAAvsoSUAAAADFBMVEX////AzfljhO8vW+o+lZgFAAAC7UlEQVR42u1ZvY7TQBCetbmTkCyZAp0EFLmChuryBrcdbSQ6ahoojrwB9wjhDWjp8gbxI/gBKCiuuc6RgoDoNkOROP7ZmZ3xOaJaN0nW++3MNz87uxODMOxJIAIiIAIiIAIiIAIAAOAJPWwAAPUSnAEAMJZEoP881O+uiZcGaX0Oq6lUWjdfn2kArjVrbRUcivbbVMHBdNcTVVp3f3osPAmmr7IgwfVXtAJg0weUgkrGN2NQgvPtboN+qHxA3p2RhDX2WfU4GCqeAxwclQA2wKGiAHmAQ0kBNgEOhk5KloOjdwTLcqhoQB7ww8CNrKTnbFjShlkVGQmOU8OO2VuBMdLEMWYaZaWSm7RhVGoPXzlm0hiVHD/L/s8aB7Qb3q/wfkY6gga8QkTcLQRAUxjO9wMNIhXM+uIQvB+0pL8FOLfy4ZgNSe2RX5mfEZSEp0P98Hwo4BJgO99dFILjjgcG+IJYThyYVRPW10GzWoA5AODbAbFUAABs50qVEHfdnJZUUob3JrSjlRIHOzSBFoMABcCbmZxxVdtxiDumRCScE8y9VUu42g/8VUv4eUjUOy3pP4fPl1rAtnZfqQRgHXSvlaTrbQadkvQxro1WApjP+zGrlAD4dc7FIJcPS1xKgKwn5F37XDxV1Ifd7dCCslTeH45PNVSCBEhD+VkEJXxkL0AM4HxRAyolhxsLADCTym7RDG1nE3eBiLd+UaQB9WOVVZQwDsVh6kcHEWdBCb/DZs28lz8I4ZSEeX8zYMx6LEFmtR+4IwoQkme+sxUi4taSB0PykHj2CfG7BQlQcKfKlDlVTjnzZqdqhGTcpOmpJKSaGEyE4PQWSkA2U6bZZipVYc9kI/Uur/SVpjuF75rQ3ZOR1+NMpjDyik+5Lj1tmyKTKIxutfghkQvbfSZoNL4h1dcpF1teg5tqXd+lij7fA32qD/Qq1029zSuQOQxvbkLTPlX2W2saVLuV7LcGW8Am/vMaAREQAREQARHwSMA/68592lLTLfEAAAAASUVORK5CYII=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("mp.cred"))document.documentElement.className+=" locked";}catch(e){}</script>
 <style>
+/* Layout idea: one narrow column app, big number up top, tabs below, cards by role. */
 :root{
   --bg:#EDF1F5; --surface:#FFFFFF; --ink:#14202B; --muted:#5B6B7A; --line:#D9E0E7;
   --accent:#2F5BEA; --accent-ink:#FFFFFF; --good:#1B7F4B; --warn:#B45309; --bad:#B3261E; --soft:#E4EBFB;
@@ -101,9 +105,14 @@ ul.list li:first-child{border-top:none}
 .monthnav b{font:700 18px var(--font-display)}
 textarea{width:100%;min-height:110px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;font:13px ui-monospace,Menlo,Consolas,monospace}
 footer{padding:8px 0 28px}
+#lock{display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:24px}
+.locked #lock{display:flex}
+.locked .wrap{visibility:hidden}
+#lock h2{font:700 24px var(--font-display);margin:0}
 </style>
 </head>
 <body>
+<div id="lock"><h2>Money planner</h2><p class="note" style="margin:0">Locked. Use your fingerprint to open.</p><button class="btn primary" type="button" data-act="unlock">Unlock with fingerprint</button><div class="note" id="lockMsg" role="status"></div></div>
 <div class="wrap">
   <header class="top">
     <div>
@@ -131,6 +140,15 @@ footer{padding:8px 0 28px}
       </div>
       <textarea id="bridge" aria-label="ChatGPT bridge text" placeholder="Paste ChatGPT's JSON reply here, then press Import."></textarea>
       <div class="note" id="bridgeMsg" role="status"></div>
+    </div>
+    <div class="card">
+      <h2>Fingerprint lock</h2>
+      <p class="note" style="margin-top:0">Asks for your fingerprint (or phone screen lock) each time you open the app. It keeps people out of the app on your phone. It does not encrypt your data.</p>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn small primary" type="button" data-act="lockOn">Turn on</button>
+        <button class="btn small" type="button" data-act="lockOff">Turn off</button>
+      </div>
+      <div class="note" id="lockStatus" role="status"></div>
     </div>
     <div class="card">
       <h2>Google Drive backup</h2>
@@ -510,7 +528,39 @@ function scheduleDrive(){
 actions.driveBackup=function(){driveBackup(true,false);return 'keep';};
 actions.driveRestore=function(){driveRestore();return 'keep';};
 (function(){var at=lsGet('mp.driveAt');if(lsGet('mp.drive')==='1')dmsg(at?'Auto-backup on. Last backup '+at+'.':'Auto-backup on.');})();
+/* ---------- Fingerprint lock ---------- */
+var hiddenAt=0;
+function b64(buf){var s='';new Uint8Array(buf).forEach(function(c){s+=String.fromCharCode(c);});return btoa(s);}
+function unb64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a;}
+function lmsg(t){var m=el('lockMsg');if(m)m.textContent=t;}
+function fmsg(t){var m=el('lockStatus');if(m)m.textContent=t;}
+function lockIsOn(){return !!lsGet('mp.cred');}
+function unlock(){
+  var id=lsGet('mp.cred');if(!id){document.documentElement.classList.remove('locked');return;}
+  if(!window.PublicKeyCredential||!navigator.credentials){lmsg('This browser does not support fingerprint unlock.');return;}
+  lmsg('Waiting for fingerprint...');
+  navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(id),transports:['internal']}],userVerification:'required',timeout:60000}})
+    .then(function(){lmsg('');document.documentElement.classList.remove('locked');})
+    .catch(function(){lmsg('Not unlocked. Tap the button to try again.');});
+}
+function enableLock(){
+  if(!window.PublicKeyCredential||!navigator.credentials){fmsg('This browser does not support fingerprint unlock.');return;}
+  navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Money planner'},user:{id:rnd(16),name:'money-planner',displayName:'Money planner'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}})
+    .then(function(c){lsSet('mp.cred',b64(c.rawId));fmsg('Fingerprint lock is on.');})
+    .catch(function(e){fmsg('Could not turn on ('+(e&&e.name?e.name:'error')+'). Make sure a fingerprint or screen lock is set up on this phone.');});
+}
+function disableLock(){try{localStorage.removeItem('mp.cred');}catch(e){}fmsg('Fingerprint lock is off.');}
+actions.unlock=function(){unlock();return 'keep';};
+actions.lockOn=function(){enableLock();return 'keep';};
+actions.lockOff=function(){disableLock();return 'keep';};
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){hiddenAt=Date.now();}
+  else if(lockIsOn()&&hiddenAt&&Date.now()-hiddenAt>60000){document.documentElement.classList.add('locked');unlock();}
+});
+fmsg(lockIsOn()?'Fingerprint lock is on.':'Fingerprint lock is off.');
 render();
+if(lockIsOn())unlock();
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 })();
 </script>
